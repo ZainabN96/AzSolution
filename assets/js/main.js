@@ -143,13 +143,35 @@
     let sort = isotopeItem.getAttribute('data-sort') ?? 'original-order';
 
     let initIsotope;
+
+    // Give all project cards the same height so rows line up without gaps
+    function equalizeCards() {
+      const cards = isotopeItem.querySelectorAll('.project-card');
+      if (!cards.length) return;
+      cards.forEach(c => c.style.minHeight = '');
+      if (window.innerWidth < 768) return;
+      let max = 0;
+      cards.forEach(c => max = Math.max(max, c.offsetHeight));
+      cards.forEach(c => c.style.minHeight = max + 'px');
+    }
+
     imagesLoaded(isotopeItem.querySelector('.isotope-container'), function() {
+      equalizeCards();
       initIsotope = new Isotope(isotopeItem.querySelector('.isotope-container'), {
         itemSelector: '.isotope-item',
         layoutMode: layout,
         filter: filter,
         sortBy: sort
       });
+    });
+
+    let resizeTimer;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function() {
+        equalizeCards();
+        if (initIsotope) initIsotope.layout();
+      }, 200);
     });
 
     isotopeItem.querySelectorAll('.isotope-filters li').forEach(function(filters) {
